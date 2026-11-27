@@ -13,9 +13,9 @@ VerbEditor::VerbEditor (VerbProcessor& p) : AudioProcessorEditor (&p), proc (p)
     mixKnob->slider.onDragStart = [this] { markEdited(); };
     addAndMakeVisible (*mixKnob);
 
-    const char* ids[]    = { "pre", "size", "decay", "damp", "lowcut", "mod", "shimmer", "width" };
-    const char* labels[] = { "Pre-delay", "Size", "Decay", "Darkness", "Low cut", "Motion", "Shimmer", "Width" };
-    for (int i = 0; i < 8; ++i)
+    const char* ids[]    = { "pre", "size", "decay", "damp", "bass", "lowcut", "density", "width", "mod", "wander", "gravity", "shimmer" };
+    const char* labels[] = { "Pre-delay", "Size", "Decay", "Darkness", "Bass decay", "Low cut", "Density", "Width", "Motion", "Wander", "Gravity", "Shimmer" };
+    for (int i = 0; i < 12; ++i)
     {
         auto* k = knobs.add (new wp::Knob (st, ids[i], labels[i], wp::teal));
         k->slider.onDragStart = [this] { markEdited(); };
@@ -45,12 +45,29 @@ VerbEditor::VerbEditor (VerbProcessor& p) : AudioProcessorEditor (&p), proc (p)
     addAndMakeVisible (saveButton);
     rebuildPresetMenu();
 
+    const juce::StringArray chars { "Modern", "80s", "70s" };
+    for (int i = 0; i < chars.size(); ++i)
+    {
+        auto* b = charButtons.add (new juce::TextButton (chars[i]));
+        b->setRadioGroupId (21);
+        b->setConnectedEdges ((i > 0 ? juce::Button::ConnectedOnLeft : 0) | (i < chars.size() - 1 ? juce::Button::ConnectedOnRight : 0));
+        b->onClick = [this, i]
+        {
+            if (auto* prm = proc.apvts.getParameter ("character"))
+            {
+                prm->beginChangeGesture(); prm->setValueNotifyingHost (prm->convertTo0to1 ((float) i)); prm->endChangeGesture();
+            }
+            markEdited();
+        };
+        addAndMakeVisible (b);
+    }
+
     freezeSwitch.setTitle ("Freeze");
     freezeAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (st, "freeze", freezeSwitch);
     addAndMakeVisible (freezeSwitch);
     addAndMakeVisible (freezeJewel);
 
-    setSize (1000, 580);
+    setSize (1000, 700);
     startTimerHz (20);
 }
 
@@ -83,6 +100,8 @@ void VerbEditor::timerCallback()
         presetBox.setText (name.isEmpty() ? "(edited)" : name, juce::dontSendNotification);
     }
     freezeJewel.setLit (proc.apvts.getRawParameterValue ("freeze")->load() > 0.5f);
+    const int ch = (int) proc.apvts.getRawParameterValue ("character")->load();
+    for (int i = 0; i < charButtons.size(); ++i) charButtons[i]->setToggleState (i == ch, juce::dontSendNotification);
 }
 
 void VerbEditor::paint (juce::Graphics& g)
@@ -93,13 +112,14 @@ void VerbEditor::paint (juce::Graphics& g)
     g.drawImage (wordmark, { 40.0f, 40.0f, w, h }, juce::RectanglePlacement::stretchToFit);
     g.setColour (wp::soft);
     g.setFont (wp::font (13.0f, false, 0.32f));
-    g.drawText ("VERB  /  HALL + SHIMMER + FREEZE", getWidth() - 440, 66, 400, 20, juce::Justification::centredRight);
+    g.drawText ("VERB  /  HALL + GRAVITY + SHIMMER + FREEZE", getWidth() - 440, 66, 400, 20, juce::Justification::centredRight);
     wp::groove (g, 40.0f, 122.0f, (float) getWidth() - 40.0f, 122.0f);
     wp::groove (g, 380.0f, 152.0f, 380.0f, (float) getHeight() - 40.0f);
 
     g.setColour (wp::soft);
     g.setFont (wp::font (13.0f, false, 0.2f));
     g.drawText ("PRESET", 420, 152, 64, 38, juce::Justification::centredLeft);
+    g.drawText ("CHARACTER", 70, charButtons[0]->getY() - 26, 240, 20, juce::Justification::centred);
     g.drawText ("FREEZE", freezeSwitch.getX() - 20, freezeSwitch.getBottom() + 2, freezeSwitch.getWidth() + 40, 18, juce::Justification::centred);
     g.setFont (wp::font (12.0f, false, 0.12f));
     g.drawText ("Holds the tail forever as a pad", freezeJewel.getRight() + 10, freezeSwitch.getY() + 18, 200, 20, juce::Justification::centredLeft);
@@ -112,7 +132,8 @@ void VerbEditor::resized()
     nameBox.setBounds (714, 152, 160, 38);
     saveButton.setBounds (882, 152, 78, 38);
     for (int i = 0; i < knobs.size(); ++i)
-        knobs[i]->setBounds (420 + (i % 4) * 150, 220 + (i / 4) * 160, 90, 132);
-    freezeSwitch.setBounds (70, 466, 58, 58);
-    freezeJewel.setBounds (136, 482, 26, 26);
+        knobs[i]->setBounds (420 + (i % 4) * 150, 212 + (i / 4) * 150, 90, 132);
+    for (int i = 0; i < charButtons.size(); ++i) charButtons[i]->setBounds (70 + i * 80, 488, 80, 38);
+    freezeSwitch.setBounds (70, 566, 58, 58);
+    freezeJewel.setBounds (136, 582, 26, 26);
 }

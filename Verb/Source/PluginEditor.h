@@ -24,6 +24,7 @@ private:
     juce::ComboBox presetBox;
     juce::TextEditor nameBox;
     juce::TextButton saveButton { "Save" };
+    juce::OwnedArray<juce::TextButton> charButtons;
     wp::Stomp freezeSwitch;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> freezeAttachment;
     wp::Jewel freezeJewel { wp::glowTeal };

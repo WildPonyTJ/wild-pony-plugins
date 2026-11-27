@@ -1,7 +1,7 @@
 # Wild Pony plugins
 
 - **Wild Pony - Mod**: BBD-style pitch vibrato (Wobble) into a stereo chorus / flanger (Shimmer Ride). `Mod/`
-- **Wild Pony - Verb**: big cinematic hall with octave-up shimmer and freeze for pads. Same faceplate, big Mix knob. `Verb/`
+- **Wild Pony - Verb**: cinematic hall with a Modern / 80s / 70s character switch, Lexicon-style Wander, Blackhole-style Gravity swell, octave-up shimmer and freeze. Same faceplate, big Mix knob. `Verb/`
 
 Shared look (faceplate, knobs, fonts, logo) lives in `Shared/` so every Wild Pony plugin matches.
 
