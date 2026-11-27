@@ -1,0 +1,47 @@
+name: Build Mac plugins
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  mac:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get JUCE
+        run: git clone --depth 1 --branch 8.0.4 https://github.com/juce-framework/JUCE.git JUCE
+
+      - name: Configure (Apple Silicon + Intel)
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+
+      - name: Build
+        run: cmake --build build --config Release --target WildPonyMod_AU WildPonyMod_VST3 -j 4
+
+      - name: Sign for local use (ad-hoc)
+        run: |
+          OUT="build/Mod/WildPonyMod_artefacts/Release"
+          codesign --force --deep --sign - "$OUT/AU/Wild Pony - Mod.component"
+          codesign --force --deep --sign - "$OUT/VST3/Wild Pony - Mod.vst3"
+
+      - name: Check the Audio Unit loads (auval)
+        run: |
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R "build/Mod/WildPonyMod_artefacts/Release/AU/Wild Pony - Mod.component" ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar || true
+          auval -v aufx Wpmd Wpny
+
+      - name: Package
+        run: |
+          OUT="build/Mod/WildPonyMod_artefacts/Release"
+          mkdir -p dist/"Wild Pony - Mod"
+          cp -R "$OUT/AU/Wild Pony - Mod.component" "$OUT/VST3/Wild Pony - Mod.vst3" dist/"Wild Pony - Mod"/
+          cp INSTALL.txt dist/"Wild Pony - Mod"/
+          cd dist && ditto -c -k --keepParent "Wild Pony - Mod" "Wild-Pony-Mod-mac.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Wild-Pony-Mod-mac
+          path: dist/Wild-Pony-Mod-mac.zip

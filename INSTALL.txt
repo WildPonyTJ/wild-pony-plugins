@@ -1,0 +1,19 @@
+WILD PONY - MOD: INSTALL ON YOUR MAC
+
+1. Unzip. You get two files:
+   - Wild Pony - Mod.component   (for Logic, GarageBand, MainStage)
+   - Wild Pony - Mod.vst3        (for Ableton, Reaper, Studio One and others)
+
+2. In Finder, choose Go > Go to Folder and paste:
+      ~/Library/Audio/Plug-Ins/
+   Drag the .component into the "Components" folder.
+   Drag the .vst3 into the "VST3" folder.
+
+3. This test build isn't signed by Apple yet, so macOS will block it.
+   Open Terminal and paste this one line, then press Return:
+      xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/"Wild Pony - Mod.component" ~/Library/Audio/Plug-Ins/VST3/"Wild Pony - Mod.vst3"
+
+4. Restart Logic. Find it on any track under Audio FX > Audio Units > Wild Pony > Wild Pony - Mod.
+   (If it doesn't show up, open Logic > Settings > Plug-in Manager and click "Reset & Rescan Selection".)
+
+Your saved presets live in: ~/Library/Application Support/Wild Pony/Mod Presets/
