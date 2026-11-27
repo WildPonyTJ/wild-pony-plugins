@@ -1,13 +1,13 @@
 # Wild Pony plugins
 
 - **Wild Pony - Mod**: BBD-style pitch vibrato (Wobble) into a stereo chorus / flanger (Shimmer Ride). `Mod/`
-- **Wild Pony - Verb**: coming next. Same faceplate, big Mix knob. `Verb/`
+- **Wild Pony - Verb**: big cinematic hall with octave-up shimmer and freeze for pads. Same faceplate, big Mix knob. `Verb/`
 
 Shared look (faceplate, knobs, fonts, logo) lives in `Shared/` so every Wild Pony plugin matches.
 
 ## Get the Mac build
 Every push to `main` builds the Mac AU + VST3 on GitHub. Open the **Actions** tab, click the latest
-"Build Mac plugins" run, and download **Wild-Pony-Mod-mac** at the bottom. Install steps are in `INSTALL.txt`.
+"Build Mac plugins" run, and download **Wild-Pony-Mod-mac** or **Wild-Pony-Verb-mac** at the bottom. Install steps are in `INSTALL.txt`.
 
 ## Build locally
 ```

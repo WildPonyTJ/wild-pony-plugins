@@ -8,6 +8,20 @@ on:
 jobs:
   mac:
     runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: WildPonyMod
+            name: "Wild Pony - Mod"
+            dir: Mod
+            code: Wpmd
+            zip: Wild-Pony-Mod-mac
+          - target: WildPonyVerb
+            name: "Wild Pony - Verb"
+            dir: Verb
+            code: Wpvb
+            zip: Wild-Pony-Verb-mac
     steps:
       - uses: actions/checkout@v4
 
@@ -18,30 +32,30 @@ jobs:
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
 
       - name: Build
-        run: cmake --build build --config Release --target WildPonyMod_AU WildPonyMod_VST3 -j 4
+        run: cmake --build build --config Release --target ${{ matrix.target }}_AU ${{ matrix.target }}_VST3 -j 4
 
       - name: Sign for local use (ad-hoc)
         run: |
-          OUT="build/Mod/WildPonyMod_artefacts/Release"
-          codesign --force --deep --sign - "$OUT/AU/Wild Pony - Mod.component"
-          codesign --force --deep --sign - "$OUT/VST3/Wild Pony - Mod.vst3"
+          OUT="build/${{ matrix.dir }}/${{ matrix.target }}_artefacts/Release"
+          codesign --force --deep --sign - "$OUT/AU/${{ matrix.name }}.component"
+          codesign --force --deep --sign - "$OUT/VST3/${{ matrix.name }}.vst3"
 
       - name: Check the Audio Unit loads (auval)
         run: |
           mkdir -p ~/Library/Audio/Plug-Ins/Components
-          cp -R "build/Mod/WildPonyMod_artefacts/Release/AU/Wild Pony - Mod.component" ~/Library/Audio/Plug-Ins/Components/
+          cp -R "build/${{ matrix.dir }}/${{ matrix.target }}_artefacts/Release/AU/${{ matrix.name }}.component" ~/Library/Audio/Plug-Ins/Components/
           killall -9 AudioComponentRegistrar || true
-          auval -v aufx Wpmd Wpny
+          auval -v aufx ${{ matrix.code }} Wpny
 
       - name: Package
         run: |
-          OUT="build/Mod/WildPonyMod_artefacts/Release"
-          mkdir -p dist/"Wild Pony - Mod"
-          cp -R "$OUT/AU/Wild Pony - Mod.component" "$OUT/VST3/Wild Pony - Mod.vst3" dist/"Wild Pony - Mod"/
-          cp INSTALL.txt dist/"Wild Pony - Mod"/
-          cd dist && ditto -c -k --keepParent "Wild Pony - Mod" "Wild-Pony-Mod-mac.zip"
+          OUT="build/${{ matrix.dir }}/${{ matrix.target }}_artefacts/Release"
+          mkdir -p "dist/${{ matrix.name }}"
+          cp -R "$OUT/AU/${{ matrix.name }}.component" "$OUT/VST3/${{ matrix.name }}.vst3" "dist/${{ matrix.name }}/"
+          sed "s/PLUGIN_NAME/${{ matrix.name }}/g" INSTALL.txt > "dist/${{ matrix.name }}/INSTALL.txt"
+          cd dist && ditto -c -k --keepParent "${{ matrix.name }}" "${{ matrix.zip }}.zip"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Wild-Pony-Mod-mac
-          path: dist/Wild-Pony-Mod-mac.zip
+          name: ${{ matrix.zip }}
+          path: dist/${{ matrix.zip }}.zip

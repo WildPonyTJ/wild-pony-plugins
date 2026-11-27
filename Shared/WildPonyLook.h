@@ -70,11 +70,13 @@ namespace wp
         g.fillAll (wp::stone);
         g.setTiledImageFill (grain, 0, 0, 0.5f);
         g.fillRect (b);
+        g.setOpacity (1.0f);   // don't let the grain's opacity leak into the logo
         const auto f = b.toFloat();
         screw (g, f.getX() + 16, f.getY() + 16, 0.6f);
         screw (g, f.getRight() - 16, f.getY() + 16, 2.1f);
         screw (g, f.getX() + 16, f.getBottom() - 16, 1.2f);
         screw (g, f.getRight() - 16, f.getBottom() - 16, 0.2f);
+        g.setColour (juce::Colours::black);   // images drawn next use full opacity
     }
 
     // Jewel status light.
@@ -256,6 +258,7 @@ namespace wp
             slider.onValueChange = [this] { repaint(); };
         }
         juce::Slider slider;
+        float labelSize = 13.0f;          // bump up for a hero knob, like the Verb's Mix
         void resized() override
         {
             auto r = getLocalBounds();
@@ -266,11 +269,11 @@ namespace wp
             auto r = getLocalBounds();
             r.removeFromTop (r.getWidth() + 2);
             g.setColour (ink);
-            g.setFont (font (13.0f, true, 0.18f));
-            g.drawText (label.toUpperCase(), r.removeFromTop (18), juce::Justification::centred);
+            g.setFont (font (labelSize, true, 0.18f));
+            g.drawText (label.toUpperCase(), r.removeFromTop ((int) (labelSize + 5)), juce::Justification::centred);
             g.setColour (soft);
-            g.setFont (font (13.0f));
-            g.drawText (param->getCurrentValueAsText(), r.removeFromTop (18), juce::Justification::centred);
+            g.setFont (font (labelSize));
+            g.drawText (param->getCurrentValueAsText(), r.removeFromTop ((int) (labelSize + 5)), juce::Justification::centred);
         }
     private:
         juce::RangedAudioParameter* param;

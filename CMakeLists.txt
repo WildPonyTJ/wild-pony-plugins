@@ -25,3 +25,4 @@ juce_add_binary_data(WildPonyAssets SOURCES
     Shared/Resources/Jost-Medium.ttf)
 
 add_subdirectory(Mod)
+add_subdirectory(Verb)
